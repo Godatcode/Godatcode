@@ -5,7 +5,7 @@ Turn a portrait photo into ASCII rows for the hero card (data/portrait.json).
 Run once, locally, whenever the photo changes (the daily workflow only reads the JSON):
 
     pip install rembg onnxruntime opencv-python-headless pillow numpy
-    python scripts/make_portrait.py source-photo.jpg
+    python scripts/make_portrait.py source-photo.png
 
 Steps: cut the subject out of the background, smooth skin and fabric texture while keeping
 edges, stretch tones so skin lands light and hair/glasses stay dark, darken thin line work
@@ -22,17 +22,20 @@ from PIL import Image
 from rembg import remove
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "source-photo.jpg")
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "source-photo.png")
 OUT = os.path.join(ROOT, "data", "portrait.json")
 
 COLS = int(os.environ.get("COLS", 180))
 ROWS = round(COLS * 8 / 15)            # monospace cells are ~8:15
 RAMP = " .`:-=+*cs#%@"                 # light -> dense
-GAMMA = float(os.environ.get("GAMMA", 1.0))
-BLANK = float(os.environ.get("BLANK", 0.82))   # lighter than this prints as a space
-LINES = float(os.environ.get("LINES", 1.1))   # how hard thin dark strokes are pushed
-ZOOM = float(os.environ.get("ZOOM", 1.85))     # crop side as a multiple of the face width
-SKIN = float(os.environ.get("SKIN", 88))      # face percentile that maps to white
+GAMMA = float(os.environ.get("GAMMA", 0.7))
+BLANK = float(os.environ.get("BLANK", 0.85))   # lighter than this prints as a space
+LINES = float(os.environ.get("LINES", 1.0))   # how hard thin dark strokes are pushed
+ZOOM = float(os.environ.get("ZOOM", 2.6))     # crop side as a multiple of the face width
+SKIN = float(os.environ.get("SKIN", 75))      # face percentile that maps to white
+HEADROOM = float(os.environ.get("HEADROOM", 0.05))  # space above the hair, as a share of the crop
+SHIFT = float(os.environ.get("SHIFT", -0.15))  # nudge the crop sideways, in face widths
+CLAHE = float(os.environ.get("CLAHE", 0))  # local contrast for uneven light (0 = off)
 
 
 def find_head(alpha):
@@ -45,6 +48,7 @@ def find_head(alpha):
     head_w = np.percentile(widths[crown:crown + max(len(rows) // 4, 1)], 90)
     below = np.nonzero(widths[crown:] > head_w * 1.6)[0]
     shoulders = crown + (below[0] if len(below) else len(rows) // 2)
+    shoulders = min(shoulders, crown + int(head_w * 1.4))   # sloping shoulders: cap at a head's height
     cols = np.nonzero(solid[crown:shoulders].any(axis=0))[0]
     xs = np.nonzero(solid[crown + (shoulders - crown) // 2])[0]   # mid-face row
     x0, x1 = (xs[0], xs[-1]) if len(xs) else (cols[0], cols[-1])
@@ -60,6 +64,8 @@ def prepare(path):
     smooth = gray
     for _ in range(3):
         smooth = cv2.bilateralFilter(smooth, 9, 40, 9)
+    if CLAHE:  # even out side lighting so the shadowed half of the face keeps detail
+        smooth = cv2.createCLAHE(clipLimit=CLAHE, tileGridSize=(8, 8)).apply(smooth)
     fx, fy, fw, fh = find_head(alpha)
 
     face = smooth[fy:fy + fh, fx:fx + fw]
@@ -78,12 +84,14 @@ def prepare(path):
 
     # Square crop centred on the face: head, neck and the top of the shoulders.
     side = int(fw * ZOOM)
-    cx, cy = fx + fw // 2, int(fy + fh * 0.56)
-    x0, top = cx - side // 2, cy - side // 2
+    cx = fx + fw // 2 + int(fw * SHIFT)
+    x0, top = cx - side // 2, int(fy - side * HEADROOM)
     canvas = np.full((side, side), 255, np.uint8)
     sx0, sy0 = max(x0, 0), max(top, 0)
     sx1, sy1 = min(x0 + side, img.shape[1]), min(top + side, img.shape[0])
     canvas[sy0 - top:sy1 - top, sx0 - x0:sx1 - x0] = img[sy0:sy1, sx0:sx1].astype(np.uint8)
+    if os.environ.get("DEBUG"):
+        Image.fromarray(canvas, mode="L").save(os.environ["DEBUG"])
     return Image.fromarray(canvas, mode="L")
 
 
