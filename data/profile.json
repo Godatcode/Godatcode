@@ -1,14 +1,15 @@
 {
-  "public_repos": 42,
-  "original_repos": 30,
+  "public_repos": 44,
+  "original_repos": 32,
   "live": [
     "BharatMesh",
     "Cryptex",
     "GenAI-Assignments-2028",
     "GreenTrace",
+    "homebrew-tap",
     "Interactive-recipe-builder",
     "Movie-TV-Show-Finder",
-    "Praesidio",
+    "praesidio-releases",
     "TRESCO"
   ],
   "languages": [
@@ -21,8 +22,8 @@
     "Pascal",
     "Python",
     "Ruby",
-    "Rust",
     "Solidity",
+    "Standard ML",
     "Swift",
     "TypeScript"
   ],
@@ -44,6 +45,7 @@
     "GreenTrace": 0,
     "Grunfeld-Dasboard": 0,
     "hacktoberfest": 0,
+    "homebrew-tap": 0,
     "incident-response-openenv": 0,
     "Interactive-recipe-builder": 0,
     "IssueMatch": 0,
@@ -56,7 +58,8 @@
     "network-architecture-assignment": 0,
     "network-architecture-project-arka-ghosh": 0,
     "OwnSpend": 0,
-    "Praesidio": 0,
+    "praesidio-releases": 0,
+    "praesidio-threats": 0,
     "RecodeAI": 0,
     "RideShare": 0,
     "Search-Typeahead-System": 0,
