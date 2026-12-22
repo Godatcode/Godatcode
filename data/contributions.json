@@ -1,13 +1,13 @@
 {
   "username": "Godatcode",
-  "generated_at": "2026-12-21T06:00:26Z",
+  "generated_at": "2026-12-22T06:55:03Z",
   "total": 495,
   "active_days": 75,
   "per_active_day": 6.6,
   "current_streak": {
-    "length": 4,
-    "start": "2026-12-17",
-    "end": "2026-12-20"
+    "length": 0,
+    "start": null,
+    "end": null
   },
   "longest_streak": {
     "length": 5,
@@ -1900,6 +1900,11 @@
     },
     {
       "date": "2026-12-21",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2026-12-22",
       "count": 0,
       "level": 0
     }
