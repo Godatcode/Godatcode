@@ -1,6 +1,6 @@
 {
   "username": "Godatcode",
-  "generated_at": "2026-12-30T06:58:01Z",
+  "generated_at": "2026-12-31T07:01:29Z",
   "total": 495,
   "active_days": 75,
   "per_active_day": 6.6,
@@ -1910,6 +1910,11 @@
     },
     {
       "date": "2026-12-30",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2026-12-31",
       "count": 0,
       "level": 0
     }
